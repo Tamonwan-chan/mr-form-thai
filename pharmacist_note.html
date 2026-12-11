@@ -150,6 +150,27 @@
   .segmented input:checked + label{background:#fff; font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04);}
   .segmented input:focus-visible + label{outline:2px solid var(--blue); outline-offset:1px;}
 
+  /* Naranjo checklist (ADR page, optional) */
+  .naranjo > summary{list-style:none; cursor:pointer; margin:-8px -16px; padding:8px 16px;}
+  .naranjo > summary::-webkit-details-marker{display:none;}
+  .naranjo > summary::after{
+    content:""; flex:0 0 auto; width:8px; height:8px; margin:0 4px 4px 0;
+    border:solid var(--label-3); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .2s;
+  }
+  .naranjo[open] > summary::after{transform:rotate(-135deg); margin:4px 4px 0 0;}
+  .naranjo > summary:focus-visible{outline:2px solid var(--blue); outline-offset:-2px;}
+  .nj-optional{color:var(--label-2); font-size:15px;}
+  .nj-badge{font-size:15px; color:var(--label-2);}
+  .nj-badge.on{color:var(--blue); font-weight:600;}
+  #njQuestions{margin-top:16px;}
+  .nj-q{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:10px 0; border-top:1px solid var(--separator);}
+  .nj-text{flex:1 1 300px; font-size:15px; line-height:20px; padding-left:26px; text-indent:-26px;}
+  .nj-num{display:inline-block; min-width:26px; text-indent:0; font-weight:600; color:var(--label-2);}
+  .nj-q .segmented{flex:0 0 300px; max-width:100%;}
+  .nj-q .segmented label{font-size:13px; padding:3px 6px;}
+  .nj-total{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0 4px; border-top:1px solid var(--separator); font-size:15px; font-weight:600;}
+  select:disabled{opacity:.6; cursor:default;}
+
   /* place (hospital) > visit > medication */
   code{font:13px/1 var(--font); background:var(--fill-3); color:var(--label); padding:2px 5px; border-radius:6px;}
   #sources{margin-top:16px; display:flex; flex-direction:column; gap:16px;}
@@ -452,6 +473,20 @@
           </select>
         </div>
       </div>
+    </div>
+    <!-- optional Naranjo checklist; questions are built from NARANJO in the script -->
+    <details class="cell naranjo" id="naranjoBox">
+      <summary class="list-row">
+        <span class="cell-title">แบบประเมิน Naranjo <span class="nj-optional">(ไม่บังคับ)</span></span>
+        <span class="nj-badge" id="njBadge"></span>
+      </summary>
+      <div id="njQuestions"></div>
+      <div class="nj-total">
+        <span id="njTotal"></span>
+        <button class="btn btn-sm" id="njClear" type="button">ล้างคำตอบ</button>
+      </div>
+    </details>
+    <div class="cell">
       <div class="row">
         <div class="field">
           <label>การประเมินเพิ่มเติม</label>
@@ -1635,6 +1670,75 @@ $('#adrDrug').addEventListener('input', () => {
   if (DRUG_LIST.includes(v)) $('#adrDrug').value = parseDrugString(v).name;
 });
 
+// ----- Naranjo checklist (optional) -----
+// scores for ใช่ / ไม่ใช่ (ไม่ทราบ = 0); answers are radios nj{n}y / nj{n}n / nj{n}u, saved like other fields
+const NARANJO = [
+  ['เคยมีการสรุปหรือรายงานปฏิกิริยานี้กับยาชนิดนี้มาแล้วหรือไม่', 1, 0],
+  ['อาการไม่พึงประสงค์นี้เกิดขึ้นหลังจากได้รับยาที่คิดว่าเป็นสาเหตุหรือไม่', 2, -1],
+  ['อาการไม่พึงประสงค์นี้ดีขึ้นเมื่อหยุดยาดังกล่าว หรือเมื่อให้ยาต้านที่เฉพาะเจาะจง (specific antagonist) หรือไม่', 1, 0],
+  ['อาการไม่พึงประสงค์ดังกล่าวเกิดขึ้นอีกเมื่อเริ่มให้ยาใหม่หรือไม่', 2, -1],
+  ['ปฏิกิริยาที่เกิดขึ้นสามารถเกิดจากสาเหตุอื่น (นอกเหนือจากยา) ของผู้ป่วยได้หรือไม่', -1, 2],
+  ['ปฏิกิริยาดังกล่าวเกิดขึ้นอีก เมื่อให้ยาหลอกหรือไม่', -1, 1],
+  ['สามารถตรวจวัดปริมาณยาได้ในเลือด (หรือของเหลวอื่น) ในปริมาณความเข้มข้นที่เป็นพิษหรือไม่', 1, 0],
+  ['ปฏิกิริยารุนแรงขึ้นเมื่อเพิ่มขนาดยา หรือลดความรุนแรงลงเมื่อลดขนาดยาหรือไม่', 1, 0],
+  ['ผู้ป่วยเคยมีปฏิกิริยาเหมือนหรือคล้ายคลึงกันนี้มาก่อนในการได้รับยาครั้งก่อนๆ หรือไม่', 1, 0],
+  ['อาการไม่พึงประสงค์นี้ได้รับการยืนยันโดยผลทางห้องปฏิบัติการหรือผลการตรวจอื่นๆ (objective evidence) หรือไม่', 1, 0],
+];
+// [min score, causality option value, label]
+const NARANJO_LEVELS = [
+  [9, 'Naranjo: Definite (≥9)', 'Definite (ใช่แน่)'],
+  [5, 'Naranjo: Probable (5-8)', 'Probable (น่าจะใช่)'],
+  [1, 'Naranjo: Possible (1-4)', 'Possible (อาจจะใช่)'],
+  [-Infinity, 'Naranjo: Doubtful (≤0)', 'Doubtful (น่าสงสัย)'],
+];
+const signed = n => n > 0 ? '+' + n : String(n);
+
+NARANJO.forEach(([q, yes, no], i) => {
+  const n = i + 1;
+  const row = document.createElement('div');
+  row.className = 'nj-q';
+  const text = document.createElement('div');
+  text.className = 'nj-text';
+  text.innerHTML = `<span class="nj-num">${n}</span>`;
+  text.append(q);
+  const seg = document.createElement('div');
+  seg.className = 'segmented';
+  [['y', 'ใช่', yes], ['n', 'ไม่ใช่', no], ['u', 'ไม่ทราบ', 0]].forEach(([k, label, score]) => {
+    seg.insertAdjacentHTML('beforeend',
+      `<input type="radio" name="nj${n}" id="nj${n}${k}" data-score="${score}"><label for="nj${n}${k}">${label} (${signed(score)})</label>`);
+  });
+  row.append(text, seg);
+  $('#njQuestions').appendChild(row);
+});
+
+function naranjoResult(){
+  const picked = $$('#njQuestions input:checked');
+  if (!picked.length) return null;
+  const score = picked.reduce((sum, r) => sum + Number(r.dataset.score), 0);
+  const [, value, label] = NARANJO_LEVELS.find(([min]) => score >= min);
+  return { score, answered: picked.length, value, label };
+}
+
+// the checklist, once answered, sets the Causality dropdown (locked until cleared)
+function syncNaranjo(){
+  const nj = naranjoResult();
+  const sel = $('#adrCausality');
+  if (nj) sel.value = nj.value;
+  sel.disabled = !!nj;
+  $('#njBadge').textContent = nj ? `${nj.score} คะแนน · ${nj.label.split(' ')[0]}` : 'ยังไม่ได้ประเมิน';
+  $('#njBadge').classList.toggle('on', !!nj);
+  $('#njTotal').textContent = nj
+    ? `คะแนนรวม ${nj.score} · ${nj.label} · ตอบ ${nj.answered}/${NARANJO.length} ข้อ`
+    : 'ยังไม่ได้ตอบ';
+  return nj;
+}
+
+$('#njClear').addEventListener('click', () => {
+  $$('#njQuestions input').forEach(r => { r.checked = false; });
+  $('#adrCausality').value = ''; // the value came from the checklist
+  updateADR();
+});
+
 function generateADR(){
   const lines = [`Pharmacist's note: ADR Service (${PHARMACIST_NAME}) ${toThaiShort($('#adrDate').value) || '-'}`];
   lines.push(soapLine('S', fieldVal('adrS')));
@@ -1652,7 +1756,9 @@ function generateADR(){
 
   const type = $('#adrTypeADR').checked ? 'ADR' : 'Drug allergy';
   const drugReaction = [fieldVal('adrDrug'), fieldVal('adrReaction')].filter(Boolean).join(' → ');
-  const grading = [fieldVal('adrCausality'), fieldVal('adrSeverity')].filter(Boolean).join(', ');
+  const nj = syncNaranjo();
+  const causality = nj ? `Naranjo: ${nj.label.split(' ')[0]} (score ${nj.score})` : fieldVal('adrCausality');
+  const grading = [causality, fieldVal('adrSeverity')].filter(Boolean).join(', ');
   let a = drugReaction ? `${type}: ${drugReaction}` : '';
   if (grading) a += a ? ` (${grading})` : grading;
   lines.push(soapLine('A', [a, fieldVal('adrA')].filter(Boolean).join('\n')));
@@ -1688,8 +1794,9 @@ const PAGES = {
   adr: {
     kind: 'adr', el: $('#page-adr'), out: '#adrOutput', draft: { id: null, createdAt: null },
     read: () => readSoap($('#page-adr')), hasContent: soapHasContent, update: updateADR,
-    apply: s => applySoap(PAGES.adr, s),
-    reset: () => applySoap(PAGES.adr, { fields: { adrDate: todayISO(), adrTypeAllergy: true } }),
+    // a record with Naranjo answers opens the checklist; a new form starts with it closed
+    apply: s => { applySoap(PAGES.adr, s); $('#naranjoBox').open = !!naranjoResult(); },
+    reset: () => { applySoap(PAGES.adr, { fields: { adrDate: todayISO(), adrTypeAllergy: true } }); $('#naranjoBox').open = false; },
     summary: rec => {
       const f = rec.state.fields || {};
       return {

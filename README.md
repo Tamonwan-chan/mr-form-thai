@@ -8,7 +8,7 @@
 | เมนู | ลิงก์ตรง | เนื้อหา |
 |---|---|---|
 | MR Service | `pharmacist_note.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
-| ADR / แพ้ยา | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo, seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
+| ADR / แพ้ยา | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo (เลือกเอง หรือทำแบบประเมิน Naranjo 10 ข้อแล้วระบบคำนวณให้ ไม่บังคับ), seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
 | Pharmacist's note | `pharmacist_note.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
 
 ทุกหน้ามี **คัดลอกข้อความ**, **พิมพ์สติกเกอร์**, บันทึกอัตโนมัติ และ **รายการที่บันทึก** (แยกรายการตามหน้า) ช่อง S/O/A/P ที่เว้นว่างจะไม่แสดงในข้อความ
