@@ -434,23 +434,13 @@
       </div>
       <div class="row">
         <div class="field">
-          <label>Causality</label>
+          <label>Causality (Naranjo)</label>
           <select id="adrCausality">
             <option value="">-</option>
-            <optgroup label="WHO-UMC">
-              <option>WHO-UMC: Certain</option>
-              <option>WHO-UMC: Probable</option>
-              <option>WHO-UMC: Possible</option>
-              <option>WHO-UMC: Unlikely</option>
-              <option>WHO-UMC: Conditional</option>
-              <option>WHO-UMC: Unassessable</option>
-            </optgroup>
-            <optgroup label="Naranjo">
-              <option>Naranjo: Definite (≥9)</option>
-              <option>Naranjo: Probable (5-8)</option>
-              <option>Naranjo: Possible (1-4)</option>
-              <option>Naranjo: Doubtful (≤0)</option>
-            </optgroup>
+            <option value="Naranjo: Definite (≥9)">Definite (≥9)</option>
+            <option value="Naranjo: Probable (5-8)">Probable (5-8)</option>
+            <option value="Naranjo: Possible (1-4)">Possible (1-4)</option>
+            <option value="Naranjo: Doubtful (≤0)">Doubtful (≤0)</option>
           </select>
         </div>
         <div class="field">
@@ -473,9 +463,21 @@
 
   <section class="section sec-p">
     <h2 class="section-title"><span class="step">P</span>Plan</h2>
-    <div class="card"><div class="cell">
-      <textarea class="soap" id="adrP" placeholder="หยุดยา, ออกบัตรแพ้ยา, บันทึกแพ้ยาใน HosXP, แนะนำผู้ป่วย, ยาทางเลือก..."></textarea>
-    </div></div>
+    <!-- checked items go into the note in this order; value = text written in the note -->
+    <div class="card">
+      <label class="cell list-row" for="adrPlanStop"><span class="cell-title">หยุดยาที่สงสัย</span><input type="checkbox" class="check plan-check" id="adrPlanStop" value="หยุดยาที่สงสัย"></label>
+      <label class="cell list-row" for="adrPlanCard"><span class="cell-title">ออกบัตรแพ้ยา</span><input type="checkbox" class="check plan-check" id="adrPlanCard" value="ออกบัตรแพ้ยา"></label>
+      <label class="cell list-row" for="adrPlanHosxp"><span class="cell-title">บันทึกแพ้ยาใน HosXP</span><input type="checkbox" class="check plan-check" id="adrPlanHosxp" value="บันทึกแพ้ยาใน HosXP"></label>
+      <label class="cell list-row" for="adrPlanEducate"><span class="cell-title">แนะนำผู้ป่วยเรื่องยาที่แพ้และอาการ</span><input type="checkbox" class="check plan-check" id="adrPlanEducate" value="แนะนำผู้ป่วยเรื่องยาที่แพ้และอาการ"></label>
+      <label class="cell list-row" for="adrPlanDoctor"><span class="cell-title">แจ้งแพทย์</span><input type="checkbox" class="check plan-check" id="adrPlanDoctor" value="แจ้งแพทย์"></label>
+      <label class="cell list-row" for="adrPlanReport"><span class="cell-title">ส่งรายงาน ADR (HPVC)</span><input type="checkbox" class="check plan-check" id="adrPlanReport" value="ส่งรายงาน ADR (HPVC)"></label>
+      <div class="cell">
+        <div class="field">
+          <label>อื่นๆ / รายละเอียดเพิ่มเติม</label>
+          <textarea class="soap" id="adrP" placeholder="ยาทางเลือก, ยารักษาอาการ, นัดติดตาม..."></textarea>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="section sec-output">
@@ -1229,6 +1231,8 @@ function buildStickers(){
   const stickers = $$('.sticker', printArea);
   if (stickers.length > 1){
     stickers.forEach((s, i) => { $('.sticker-page', s).textContent = `${i+1}/${stickers.length}`; });
+    // print the last page first, so page 1 ends up on top when the roll is clipped
+    stickers.reverse().forEach(s => printArea.appendChild(s));
   }
   printArea.dataset.text = text;
 }
@@ -1541,7 +1545,10 @@ const soapLine = (label, text) => text ? `${label}: ${text}` : null; // empty se
 
 function readSoap(el){
   const fields = {};
-  soapFields(el).forEach(f => { fields[f.id] = f.type === 'radio' ? f.checked : f.value; });
+  // checkbox saves its text when ticked so it counts as content; radio saves true/false
+  soapFields(el).forEach(f => {
+    fields[f.id] = f.type === 'radio' ? f.checked : f.type === 'checkbox' ? (f.checked ? f.value : '') : f.value;
+  });
   const timeline = $$('.tl-row', el).map(r => ({
     date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value
   }));
@@ -1559,7 +1566,7 @@ function applySoap(p, s){
   try{
     soapFields(p.el).forEach(f => {
       const v = (s.fields || {})[f.id];
-      if (f.type === 'radio') f.checked = !!v; else f.value = v == null ? '' : v;
+      if (f.type === 'radio' || f.type === 'checkbox') f.checked = !!v; else f.value = v == null ? '' : v;
     });
     if (p.kind === 'adr'){
       tlRows.innerHTML = '';
@@ -1619,7 +1626,9 @@ function generateADR(){
   if (grading) a += a ? ` (${grading})` : grading;
   lines.push(soapLine('A', [a, fieldVal('adrA')].filter(Boolean).join('\n')));
 
-  lines.push(soapLine('P', fieldVal('adrP')));
+  const drug = fieldVal('adrDrug');
+  const planItems = $$('.plan-check:checked').map(c => c.id === 'adrPlanStop' && drug ? `หยุดยา ${drug}` : c.value);
+  lines.push(soapLine('P', [planItems.join(', '), fieldVal('adrP')].filter(Boolean).join('\n')));
   return lines.filter(Boolean).join('\n');
 }
 function updateADR(){ $('#adrOutput').value = generateADR(); scheduleSave(); }
