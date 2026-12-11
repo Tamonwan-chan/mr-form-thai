@@ -1,9 +1,21 @@
 <!DOCTYPE html>
+<!--
+  Pharmacist's Note
+  ลิขสิทธิ์ © 2569 (2026) ภญ.ธมลวรรณ จันทร์แก้ว สงวนลิขสิทธิ์
+  Copyright © 2026 Tamonwan Chankaew. All rights reserved.
+  Designed & Developed by ภญ.ธมลวรรณ จันทร์แก้ว
+  ห้ามคัดลอก ดัดแปลง หรือนำไปใช้โดยไม่ได้รับอนุญาต ดูเงื่อนไขในไฟล์ LICENSE
+  No use, copying or modification without written permission. See LICENSE.
+  Contact: tamonwanchankaew@gmail.com
+  กลุ่มงานเภสัชกรรม โรงพยาบาลสันกำแพง จังหวัดเชียงใหม่
+-->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medication Reconciliation - Data Entry</title>
+<meta name="author" content="ภญ.ธมลวรรณ จันทร์แก้ว (Tamonwan Chankaew)">
+<meta name="copyright" content="© 2026 Tamonwan Chankaew">
+<title>Pharmacist's Note</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap">
@@ -70,13 +82,18 @@
   .field{flex:1; min-width:160px; display:flex; flex-direction:column; gap:6px;}
   .field > label{font-size:13px; line-height:18px; color:var(--label-2); padding-left:4px;}
   .row-end{align-self:flex-end; margin-bottom:7px;}
-  input[type=text], input[type=date], textarea{
+  input[type=text], input[type=date], input[type=time], textarea, select{
     width:100%; padding:10px 12px; border:0; border-radius:12px; background:var(--fill-3);
     font:500 17px/22px var(--font); color:var(--label); caret-color:var(--blue);
     outline:none; transition:background .15s, box-shadow .15s;
   }
   ::placeholder{color:var(--label-3); opacity:1;}
-  input:focus, textarea:focus{background:#fff; box-shadow:0 0 0 2px var(--blue);}
+  input:focus, textarea:focus, select:focus{background:#fff; box-shadow:0 0 0 2px var(--blue);}
+  select, select:focus{
+    appearance:none; -webkit-appearance:none; padding-right:34px; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233c3c43' stroke-opacity='.6' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 13px center;
+  }
   input:disabled{opacity:.4;}
   .list-row input[type=date]{width:auto; padding:6px 11px; border-radius:10px;}
 
@@ -143,6 +160,7 @@
   .source-body > .card, .visit-list{align-self:stretch;}
   .visit-list{display:flex; flex-direction:column; gap:12px;}
   #sources.single .source-block{background:none; padding:0; border-radius:0;}
+  #sources:not(.single) .source-block .card{border-radius:22px;} /* nests in the 32px block: 32 - 10 padding */
   #sources.single .source-head{display:none;}
   .add-source{margin-top:12px;}
   .visit-head{display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:52px; padding-top:8px; padding-bottom:8px;}
@@ -159,7 +177,9 @@
   .preview:empty{display:none;}
 
   #freeNote{min-height:96px; resize:vertical;}
-  #output{min-height:220px; font:15px/1.6 var(--font-copy); white-space:pre-wrap; resize:vertical;}
+  textarea.soap{min-height:96px; resize:vertical;}
+  .sec-s{--sec:var(--blue);} .sec-o{--sec:var(--indigo);} .sec-a{--sec:var(--orange);} .sec-p{--sec:var(--green);}
+  #output, .output{min-height:220px; font:15px/1.6 var(--font-copy); white-space:pre-wrap; resize:vertical;}
   .toolbar{margin-top:12px; display:flex; flex-direction:column; gap:8px;}
 
   .flash{
@@ -188,7 +208,7 @@
     width:min(560px, calc(100% - 32px)); max-height:min(80vh, 720px); overflow:auto;
     padding:0; border:0; border-radius:var(--radius-group);
     background:var(--bg-grouped); color:var(--label); font:inherit;
-    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    box-shadow:0 8px 24px rgba(0,0,0,0.18);
   }
   .sheet::backdrop{background:rgba(0,0,0,0.25);}
   .sheet-head{position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:16px 16px 8px 32px; background:var(--bg-grouped);}
@@ -210,10 +230,41 @@
   .sticker:last-child{break-after:auto; page-break-after:auto;}
   .sticker{position:relative;}
   .sticker-page{position:absolute; right:3mm; bottom:1mm; font-size:8pt;}
+  .sticker-credit{position:absolute; left:3mm; bottom:1mm; font-size:6.5pt; line-height:8pt;}
+
+  /* credit footer + About dialog */
+  .pl-credit{margin-top:8px; padding:16px; border-top:1px solid var(--separator); text-align:center; font-size:13px; line-height:18px; color:var(--label-2);}
+  .pl-credit button{font:inherit; color:var(--blue); background:none; border:0; padding:0; cursor:pointer;}
+  .about-text p{margin:0 0 10px; font-size:15px; line-height:22px;}
+  .about-text p:last-child{margin-bottom:0;}
+  .about-text .pl-small{font-size:13px; line-height:18px; color:var(--label-2);}
+  .sheet-head form{margin:0;}
   .sticker-body{flex:1 1 auto; min-height:0; overflow:hidden; padding:3mm 3mm 4.5mm; font-size:11pt; line-height:1.3; white-space:pre-wrap; overflow-wrap:anywhere;}
+
+  /* sidebar menu (becomes a tab bar on narrow screens) */
+  body{padding-left:248px;}
+  .sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:232px; padding:32px 12px;
+    display:flex; flex-direction:column; gap:4px;
+    background:var(--bg-cell); border-right:1px solid var(--separator);
+  }
+  .sidebar .brand{font-size:20px; line-height:25px; font-weight:700; padding:0 14px 16px;}
+  .sidebar a{display:block; padding:10px 14px; border-radius:12px; color:var(--label); text-decoration:none;}
+  .sidebar a:hover{background:var(--fill-3);}
+  .sidebar a.active{background:var(--blue); color:#fff; font-weight:600;}
+  @media (max-width:900px){
+    body{padding-left:16px;}
+    .sidebar{
+      position:sticky; bottom:auto; z-index:5; flex-direction:row; width:auto; overflow-x:auto;
+      margin:-32px -16px 20px; padding:10px 12px; border-right:0; border-bottom:1px solid var(--separator);
+    }
+    .sidebar .brand{display:none;}
+    .sidebar a{white-space:nowrap; padding:8px 14px;}
+  }
 
   @media (max-width:600px){
     body{padding:20px 12px 80px;}
+    .sidebar{margin:-20px -12px 16px;}
     h1{font-size:28px; line-height:34px;}
   }
 
@@ -226,14 +277,22 @@
 </style>
 </head>
 <body>
+<nav class="sidebar">
+  <div class="brand">Pharmacist's Note</div>
+  <a href="#mr">MR Service</a>
+  <a href="#adr">ADR / แพ้ยา</a>
+  <a href="#note">Pharmacist's note</a>
+</nav>
+
 <div class="wrap">
+<div class="page" id="page-mr">
   <div class="page-head">
     <div>
       <h1>Medication Reconciliation — Data Entry</h1>
       <div class="sub">กรอกข้อมูลแล้วคัดลอกข้อความด้านล่างไปวางในเวชระเบียน</div>
     </div>
     <div class="head-actions">
-      <button class="btn btn-sm" id="savedBtn" type="button">รายการที่บันทึก</button>
+      <button class="btn btn-sm saved-btn" type="button">รายการที่บันทึก</button>
       <button class="btn btn-sm" id="helpBtn" type="button">วิธีใช้</button>
     </div>
   </div>
@@ -247,7 +306,7 @@
           <span class="cell-title">วันที่</span>
           <input type="date" id="noteDate">
         </label>
-        <button class="cell row-btn" id="clearBtn" type="button">เริ่มฟอร์มใหม่</button>
+        <button class="cell row-btn new-form-btn" type="button">เริ่มฟอร์มใหม่</button>
       </div>
     </section>
 
@@ -299,14 +358,224 @@
       <div class="cell">
         <textarea id="output" readonly></textarea>
         <div class="toolbar">
-          <button class="btn btn-accent btn-lg" id="copyBtn" type="button">คัดลอกข้อความ</button>
-          <button class="btn btn-lg" id="printBtn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
-          <div class="save-status" id="saveStatus"></div>
+          <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+          <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+          <div class="save-status"></div>
         </div>
       </div>
     </div>
   </section>
 </div>
+
+<!-- ================= ADR / Drug allergy ================= -->
+<div class="page" id="page-adr" hidden>
+  <div class="page-head">
+    <div>
+      <h1>ADR / Drug Allergy</h1>
+      <div class="sub">บันทึกแพ้ยาและอาการไม่พึงประสงค์จากยา แบบ SOAP พร้อม timeline</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-sm saved-btn" type="button">รายการที่บันทึก</button>
+    </div>
+  </div>
+
+  <section class="section sec-info">
+    <h2 class="section-title">ข้อมูลทั่วไป</h2>
+    <div class="card">
+      <label class="cell list-row" for="adrDate">
+        <span class="cell-title">วันที่บันทึก</span>
+        <input type="date" id="adrDate">
+      </label>
+      <div class="cell">
+        <div class="segmented">
+          <input type="radio" name="adrType" id="adrTypeAllergy" checked><label for="adrTypeAllergy">Drug allergy</label>
+          <input type="radio" name="adrType" id="adrTypeADR"><label for="adrTypeADR">ADR</label>
+        </div>
+      </div>
+      <button class="cell row-btn new-form-btn" type="button">เริ่มฟอร์มใหม่</button>
+    </div>
+  </section>
+
+  <section class="section sec-s">
+    <h2 class="section-title"><span class="step">S</span>Subjective</h2>
+    <div class="card"><div class="cell">
+      <textarea class="soap" id="adrS" placeholder="อาการที่ผู้ป่วยเล่า ประวัติการใช้ยา ประวัติแพ้ยาเดิม..."></textarea>
+    </div></div>
+  </section>
+
+  <section class="section sec-allergy">
+    <h2 class="section-title"><span class="step">T</span>Timeline</h2>
+    <div class="card">
+      <div id="tlRows"></div>
+      <button class="cell row-btn" id="addTlBtn" type="button">+ เพิ่มเหตุการณ์</button>
+    </div>
+    <div class="group-footer">เรียงตามวันที่/เวลาอัตโนมัติ · กด Enter ที่ช่องเหตุการณ์เพื่อเพิ่มแถว</div>
+  </section>
+
+  <section class="section sec-o">
+    <h2 class="section-title"><span class="step">O</span>Objective</h2>
+    <div class="card"><div class="cell">
+      <textarea class="soap" id="adrO" placeholder="ลักษณะผื่น/อาการที่ตรวจพบ, V/S, ผลแลป..."></textarea>
+    </div></div>
+  </section>
+
+  <section class="section sec-a">
+    <h2 class="section-title"><span class="step">A</span>Assessment</h2>
+    <div class="card"><div class="cell">
+      <div class="row">
+        <div class="field" style="flex:2;">
+          <label>ยาที่สงสัย</label>
+          <input type="text" id="adrDrug" list="drugListOptions" placeholder="เช่น Amoxicillin">
+        </div>
+        <div class="field" style="flex:2;">
+          <label>อาการ / ปฏิกิริยา</label>
+          <input type="text" id="adrReaction" placeholder="เช่น Maculopapular rash">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Causality</label>
+          <select id="adrCausality">
+            <option value="">-</option>
+            <optgroup label="WHO-UMC">
+              <option>WHO-UMC: Certain</option>
+              <option>WHO-UMC: Probable</option>
+              <option>WHO-UMC: Possible</option>
+              <option>WHO-UMC: Unlikely</option>
+              <option>WHO-UMC: Conditional</option>
+              <option>WHO-UMC: Unassessable</option>
+            </optgroup>
+            <optgroup label="Naranjo">
+              <option>Naranjo: Definite (≥9)</option>
+              <option>Naranjo: Probable (5-8)</option>
+              <option>Naranjo: Possible (1-4)</option>
+              <option>Naranjo: Doubtful (≤0)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label>Seriousness</label>
+          <select id="adrSeverity">
+            <option value="">-</option>
+            <option>Non-serious</option>
+            <option>Serious</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>การประเมินเพิ่มเติม</label>
+          <textarea class="soap" id="adrA"></textarea>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section sec-p">
+    <h2 class="section-title"><span class="step">P</span>Plan</h2>
+    <div class="card"><div class="cell">
+      <textarea class="soap" id="adrP" placeholder="หยุดยา, ออกบัตรแพ้ยา, บันทึกแพ้ยาใน HosXP, แนะนำผู้ป่วย, ยาทางเลือก..."></textarea>
+    </div></div>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title">ข้อความสำหรับคัดลอก</h2>
+    <div class="card"><div class="cell">
+      <textarea class="output" id="adrOutput" readonly></textarea>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+        <div class="save-status"></div>
+      </div>
+    </div></div>
+  </section>
+</div>
+
+<!-- ================= Pharmacist's note ================= -->
+<div class="page" id="page-note" hidden>
+  <div class="page-head">
+    <div>
+      <h1>Pharmacist's note</h1>
+      <div class="sub">บันทึกทั่วไปแบบ SOAP</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-sm saved-btn" type="button">รายการที่บันทึก</button>
+    </div>
+  </div>
+
+  <section class="section sec-info">
+    <h2 class="section-title">ข้อมูลทั่วไป</h2>
+    <div class="card">
+      <label class="cell list-row" for="pnDate">
+        <span class="cell-title">วันที่บันทึก</span>
+        <input type="date" id="pnDate">
+      </label>
+      <div class="cell">
+        <div class="field">
+          <label>หัวข้อ (ไม่บังคับ)</label>
+          <input type="text" id="pnTopic" placeholder="เช่น Drug counseling, Warfarin clinic">
+        </div>
+      </div>
+      <button class="cell row-btn new-form-btn" type="button">เริ่มฟอร์มใหม่</button>
+    </div>
+  </section>
+
+  <section class="section sec-s">
+    <h2 class="section-title"><span class="step">S</span>Subjective</h2>
+    <div class="card"><div class="cell"><textarea class="soap" id="pnS"></textarea></div></div>
+  </section>
+  <section class="section sec-o">
+    <h2 class="section-title"><span class="step">O</span>Objective</h2>
+    <div class="card"><div class="cell"><textarea class="soap" id="pnO"></textarea></div></div>
+  </section>
+  <section class="section sec-a">
+    <h2 class="section-title"><span class="step">A</span>Assessment</h2>
+    <div class="card"><div class="cell"><textarea class="soap" id="pnA"></textarea></div></div>
+  </section>
+  <section class="section sec-p">
+    <h2 class="section-title"><span class="step">P</span>Plan</h2>
+    <div class="card"><div class="cell"><textarea class="soap" id="pnP"></textarea></div></div>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title">ข้อความสำหรับคัดลอก</h2>
+    <div class="card"><div class="cell">
+      <textarea class="output" id="pnOutput" readonly></textarea>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+        <div class="save-status"></div>
+      </div>
+    </div></div>
+  </section>
+</div>
+
+<footer class="pl-credit">
+  Designed &amp; Developed by ภญ.ธมลวรรณ จันทร์แก้ว · © 2569 ·
+  <button type="button" id="pl-about-open">เกี่ยวกับโปรแกรม</button>
+</footer>
+</div>
+
+<dialog class="sheet" id="pl-about" aria-labelledby="pl-about-title">
+  <div class="sheet-head">
+    <h2 id="pl-about-title">Pharmacist's Note</h2>
+    <form method="dialog"><button class="btn btn-sm" type="submit">ปิด</button></form>
+  </div>
+  <div class="sheet-body">
+    <div class="card">
+      <div class="cell about-text">
+        <p class="pl-small">เวอร์ชัน 1.0</p>
+        <p>พัฒนาโดย <strong>ภญ.ธมลวรรณ จันทร์แก้ว</strong><br>
+           ติดต่อ: <a href="mailto:tamonwanchankaew@gmail.com">tamonwanchankaew@gmail.com</a><br>
+           กลุ่มงานเภสัชกรรม โรงพยาบาลสันกำแพง จังหวัดเชียงใหม่</p>
+        <p>ลิขสิทธิ์ © 2569 (2026) สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปใช้โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร
+           งานที่พัฒนาต่อต้องระบุว่า "พัฒนาต้นแบบโดย ภญ.ธมลวรรณ จันทร์แก้ว"</p>
+        <p class="pl-small">© 2026 Tamonwan Chankaew. All rights reserved. Use or modification requires written permission.
+           Results must be checked by a qualified professional before use with patients.</p>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <div class="flash" id="flash"></div>
 
@@ -315,6 +584,7 @@
 <template id="stickerTpl">
   <div class="sticker">
     <div class="sticker-body"></div>
+    <span class="sticker-credit">Designed &amp; Developed by ภญ.ธมลวรรณ จันทร์แก้ว · © 2569</span>
     <span class="sticker-page"></span>
   </div>
 </template>
@@ -453,6 +723,26 @@
         <input type="text" class="al-reaction" placeholder="เช่น อาการผื่นคันทั่วร่างกาย">
       </div>
       <button class="btn btn-sm btn-danger remove-allergy row-end" type="button">ลบ</button>
+    </div>
+  </div>
+</template>
+
+<template id="tlRowTpl">
+  <div class="tl-row cell">
+    <div class="row">
+      <div class="field" style="max-width:190px; min-width:150px;">
+        <label>วันที่</label>
+        <input type="date" class="tl-date">
+      </div>
+      <div class="field" style="max-width:130px; min-width:110px;">
+        <label>เวลา (ไม่บังคับ)</label>
+        <input type="time" class="tl-time">
+      </div>
+      <div class="field" style="flex:3; min-width:220px;">
+        <label>เหตุการณ์</label>
+        <input type="text" class="tl-event" placeholder="เช่น เริ่มยา Amoxicillin 500 mg 1x3 pc / เริ่มมีผื่นคัน">
+      </div>
+      <button class="btn btn-sm btn-danger remove-tl row-end" type="button">ลบ</button>
     </div>
   </div>
 </template>
@@ -894,13 +1184,12 @@ function showFlash(msg){
   setTimeout(() => el.classList.remove('show'), 1500);
 }
 
-$('#copyBtn').addEventListener('click', async () => {
-  const text = $('#output').value;
+$$('.copy-btn').forEach(btn => btn.addEventListener('click', async () => {
+  const ta = $(page.out);
   try{
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(ta.value);
     showFlash('คัดลอกแล้ว');
   }catch(err){
-    const ta = $('#output');
     ta.removeAttribute('readonly');
     ta.select();
     try{
@@ -911,7 +1200,7 @@ $('#copyBtn').addEventListener('click', async () => {
     }
     ta.setAttribute('readonly', 'true');
   }
-});
+}));
 
 // ---------- Print sticker (80 x 60 mm) ----------
 const printArea = $('#printArea');
@@ -919,7 +1208,7 @@ const stickerTpl = $('#stickerTpl');
 
 // fills stickers line by line; a line that does not fit starts the next sticker
 function buildStickers(){
-  const text = $('#output').value;
+  const text = $(page.out).value;
   printArea.innerHTML = '';
   let body;
   const newSticker = () => {
@@ -946,7 +1235,7 @@ function buildStickers(){
 
 // Ctrl+P also prints the sticker
 window.addEventListener('beforeprint', () => {
-  if (printArea.dataset.text !== $('#output').value) buildStickers();
+  if (printArea.dataset.text !== $(page.out).value) buildStickers();
 });
 
 async function printSticker(){
@@ -955,7 +1244,7 @@ async function printSticker(){
   window.print();
 }
 
-$('#printBtn').addEventListener('click', printSticker);
+$$('.print-btn').forEach(btn => btn.addEventListener('click', printSticker));
 
 // ---------- Help ----------
 const helpDialog = $('#helpDialog');
@@ -980,11 +1269,11 @@ function resetForm(){
 }
 
 // starts a blank form; the current one is already auto-saved
-$('#clearBtn').addEventListener('click', () => {
-  const hadContent = hasContent(readState());
+$$('.new-form-btn').forEach(btn => btn.addEventListener('click', () => {
+  const hadContent = page.hasContent(page.read());
   startNewForm();
   if (hadContent) showFlash('เริ่มฟอร์มใหม่ ฟอร์มเดิมอยู่ใน "รายการที่บันทึก"');
-});
+}));
 
 // ---------- Form state (for saving) ----------
 function readState(){
@@ -1073,8 +1362,7 @@ const dbGetAll = () => dbRequest('readonly', s => s.getAll());
 const dbDelete = id => dbRequest('readwrite', s => s.delete(id));
 
 // ---------- Auto-save ----------
-// draft = the record the form is currently writing to (id is null until first save)
-let draft = { id: null, createdAt: null };
+// each page's draft = the record its form is writing to (id is null until first save)
 let saveTimer = null;
 let saveQueue = Promise.resolve();
 let suppressSave = false;
@@ -1082,7 +1370,7 @@ let suppressSave = false;
 const fmtDateTime = ts => new Date(ts).toLocaleString('th-TH', {
   day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit'
 });
-const setSaveStatus = msg => { $('#saveStatus').textContent = msg; };
+const setSaveStatus = (msg, p = page) => { $('.save-status', p.el).textContent = msg; };
 
 function scheduleSave(){
   if (suppressSave) return;
@@ -1094,28 +1382,29 @@ function scheduleSave(){
 function flushSave(){
   clearTimeout(saveTimer);
   saveTimer = null;
-  const state = readState();
-  if (!hasContent(state)) return saveQueue;
-  const d = draft;
-  const text = $('#output').value;
+  const p = page;
+  const state = p.read();
+  if (!p.hasContent(state)) return saveQueue;
+  const d = p.draft;
+  const text = $(p.out).value;
   const now = Date.now();
   saveQueue = saveQueue.then(async () => {
-    const rec = { state, text, createdAt: d.createdAt || now, updatedAt: now };
+    const rec = { kind: p.kind, state, text, createdAt: d.createdAt || now, updatedAt: now };
     if (d.id != null) rec.id = d.id;
     d.id = await dbPut(rec);
     d.createdAt = rec.createdAt;
-    if (d === draft) setSaveStatus(`บันทึกอัตโนมัติแล้ว ${fmtDateTime(now)}`);
+    if (d === p.draft) setSaveStatus(`บันทึกอัตโนมัติแล้ว ${fmtDateTime(now)}`, p);
   }).catch(err => {
     console.error(err);
-    if (d === draft) setSaveStatus('บันทึกไม่สำเร็จ (เบราว์เซอร์นี้อาจปิดการเก็บข้อมูล)');
+    if (d === p.draft) setSaveStatus('บันทึกไม่สำเร็จ (เบราว์เซอร์นี้อาจปิดการเก็บข้อมูล)', p);
   });
   return saveQueue;
 }
 
 function startNewForm(){
   flushSave();
-  draft = { id: null, createdAt: null };
-  resetForm();
+  page.draft = { id: null, createdAt: null };
+  page.reset();
   setSaveStatus('');
 }
 
@@ -1124,8 +1413,8 @@ async function openRecord(id){
   await saveQueue;
   const rec = await dbGet(id);
   if (!rec) { showFlash('ไม่พบรายการนี้'); return false; }
-  draft = { id: rec.id, createdAt: rec.createdAt };
-  applyState(rec.state);
+  page.draft = { id: rec.id, createdAt: rec.createdAt };
+  page.apply(rec.state);
   setSaveStatus(`เปิดรายการที่บันทึกเมื่อ ${fmtDateTime(rec.updatedAt)}`);
   window.scrollTo({ top: 0 });
   return true;
@@ -1142,12 +1431,13 @@ const savedDialog = $('#savedDialog');
 const savedList = $('#savedList');
 const savedSearch = $('#savedSearch');
 
+// list-row text for a saved record: { title, meta, detail }
 function recordSummary(rec){
   const sources = (rec.state && rec.state.sources) || [];
   const places = sources.map(s => (s.facility || '').trim()).filter(Boolean);
   const meds = sources.flatMap(s => s.visits.flatMap(v => v.meds))
     .map(m => (m.name || '').trim()).filter(Boolean);
-  return { title: places.join(', ') || 'ไม่ระบุสถานที่รับยา', meds };
+  return { title: places.join(', ') || 'ไม่ระบุสถานที่รับยา', meta: `${meds.length} รายการยา`, detail: meds.join(', ') };
 }
 
 async function renderSaved(){
@@ -1161,6 +1451,7 @@ async function renderSaved(){
   }
   const q = savedSearch.value.trim().toLowerCase();
   recs = recs
+    .filter(r => (r.kind || 'mr') === page.kind) // records saved before the menu existed are MR
     .filter(r => !q || (r.text || '').toLowerCase().includes(q))
     .sort((a, b) => b.updatedAt - a.updatedAt);
 
@@ -1181,14 +1472,14 @@ async function renderSaved(){
   };
 
   recs.forEach(rec => {
-    const { title, meds } = recordSummary(rec);
+    const { title, meta, detail } = page.summary(rec);
     const item = el('div', 'cell saved-item');
     const main = el('div', 'saved-main');
     const titleEl = el('div', 'saved-title', title);
-    if (rec.id === draft.id) titleEl.appendChild(el('span', 'badge', 'กำลังแก้ไข'));
+    if (rec.id === page.draft.id) titleEl.appendChild(el('span', 'badge', 'กำลังแก้ไข'));
     main.appendChild(titleEl);
-    main.appendChild(el('div', 'saved-meta', `${meds.length} รายการยา · บันทึก ${fmtDateTime(rec.updatedAt)}`));
-    if (meds.length) main.appendChild(el('div', 'saved-meds', meds.join(', ')));
+    main.appendChild(el('div', 'saved-meta', [meta, `บันทึก ${fmtDateTime(rec.updatedAt)}`].filter(Boolean).join(' · ')));
+    if (detail) main.appendChild(el('div', 'saved-meds', detail));
 
     const actions = el('div', 'saved-actions');
     const openBtn = el('button', 'btn btn-sm btn-accent', 'เปิด');
@@ -1207,12 +1498,12 @@ async function renderSaved(){
     });
     delBtn.addEventListener('click', async () => {
       if (!confirm(`ลบรายการ "${title}"?`)) return;
-      if (rec.id === draft.id){
+      if (rec.id === page.draft.id){
         // deleting the open record: drop pending edits and start fresh
         clearTimeout(saveTimer);
         saveTimer = null;
-        draft = { id: null, createdAt: null };
-        resetForm();
+        page.draft = { id: null, createdAt: null };
+        page.reset();
         setSaveStatus('');
       }
       await saveQueue;
@@ -1231,19 +1522,175 @@ async function renderSaved(){
   });
 }
 
-$('#savedBtn').addEventListener('click', async () => {
+$$('.saved-btn').forEach(btn => btn.addEventListener('click', async () => {
   flushSave();
   await saveQueue;
   savedSearch.value = '';
   await renderSaved();
   savedDialog.showModal();
-});
+}));
 $('#savedClose').addEventListener('click', () => savedDialog.close());
 savedDialog.addEventListener('click', (e) => { if (e.target === savedDialog) savedDialog.close(); });
 savedSearch.addEventListener('input', renderSaved);
 
+// ---------- SOAP pages (ADR + Pharmacist's note) ----------
+// state = { fields: {inputId: value}, timeline: [{date, time, event}] }; every input with an id is saved
+const soapFields = el => $$('input[id], textarea[id], select[id]', el).filter(f => !f.readOnly);
+const fieldVal = id => $('#' + id).value.trim();
+const soapLine = (label, text) => text ? `${label}: ${text}` : null; // empty sections are left out
+
+function readSoap(el){
+  const fields = {};
+  soapFields(el).forEach(f => { fields[f.id] = f.type === 'radio' ? f.checked : f.value; });
+  const timeline = $$('.tl-row', el).map(r => ({
+    date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value
+  }));
+  return { fields, timeline };
+}
+
+// anything typed besides the record date and the default radio choice
+function soapHasContent(s){
+  return Object.entries(s.fields).some(([id, v]) => typeof v === 'string' && v.trim() && !/Date$/.test(id))
+    || s.timeline.some(t => t.event.trim());
+}
+
+function applySoap(p, s){
+  suppressSave = true;
+  try{
+    soapFields(p.el).forEach(f => {
+      const v = (s.fields || {})[f.id];
+      if (f.type === 'radio') f.checked = !!v; else f.value = v == null ? '' : v;
+    });
+    if (p.kind === 'adr'){
+      tlRows.innerHTML = '';
+      const tl = s.timeline && s.timeline.length ? s.timeline : [null];
+      tl.forEach(t => addTlRow(t));
+    }
+    p.update();
+  } finally {
+    suppressSave = false;
+  }
+}
+
+// ----- ADR timeline -----
+const tlRows = $('#tlRows');
+function addTlRow(data){
+  const node = $('#tlRowTpl').content.firstElementChild.cloneNode(true);
+  if (data){
+    $('.tl-date', node).value = data.date || '';
+    $('.tl-time', node).value = data.time || '';
+    $('.tl-event', node).value = data.event || '';
+  }
+  $('.remove-tl', node).addEventListener('click', () => { node.remove(); updateADR(); });
+  $('.tl-event', node).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (node === tlRows.lastElementChild) addTlRow();
+    $('.tl-date', tlRows.lastElementChild).focus();
+  });
+  tlRows.appendChild(node);
+}
+$('#addTlBtn').addEventListener('click', () => addTlRow());
+
+$('#adrDrug').addEventListener('input', () => {
+  const v = $('#adrDrug').value;
+  if (DRUG_LIST.includes(v)) $('#adrDrug').value = parseDrugString(v).name;
+});
+
+function generateADR(){
+  const lines = [`Pharmacist's note: ADR Service (${PHARMACIST_NAME}) ${toThaiShort($('#adrDate').value) || '-'}`];
+  lines.push(soapLine('S', fieldVal('adrS')));
+
+  const events = $$('.tl-row', tlRows)
+    .map(r => ({ date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value.trim() }))
+    .filter(e => e.event)
+    .sort((a, b) => (a.date ? a.date + a.time : '￿').localeCompare(b.date ? b.date + b.time : '￿')); // undated last
+  if (events.length){
+    lines.push('Timeline:');
+    events.forEach(e => lines.push(`- ${[toThaiShort(e.date), e.time, e.event].filter(Boolean).join(' ')}`));
+  }
+
+  lines.push(soapLine('O', fieldVal('adrO')));
+
+  const type = $('#adrTypeADR').checked ? 'ADR' : 'Drug allergy';
+  const drugReaction = [fieldVal('adrDrug'), fieldVal('adrReaction')].filter(Boolean).join(' → ');
+  const grading = [fieldVal('adrCausality'), fieldVal('adrSeverity')].filter(Boolean).join(', ');
+  let a = drugReaction ? `${type}: ${drugReaction}` : '';
+  if (grading) a += a ? ` (${grading})` : grading;
+  lines.push(soapLine('A', [a, fieldVal('adrA')].filter(Boolean).join('\n')));
+
+  lines.push(soapLine('P', fieldVal('adrP')));
+  return lines.filter(Boolean).join('\n');
+}
+function updateADR(){ $('#adrOutput').value = generateADR(); scheduleSave(); }
+
+// ----- Pharmacist's note -----
+function generatePN(){
+  const topic = fieldVal('pnTopic');
+  const lines = [`Pharmacist's note${topic ? ': ' + topic : ''} (${PHARMACIST_NAME}) ${toThaiShort($('#pnDate').value) || '-'}`];
+  ['S','O','A','P'].forEach(k => lines.push(soapLine(k, fieldVal('pn' + k))));
+  return lines.filter(Boolean).join('\n');
+}
+function updatePN(){ $('#pnOutput').value = generatePN(); scheduleSave(); }
+
+['input', 'change'].forEach(ev => {
+  $('#page-adr').addEventListener(ev, updateADR);
+  $('#page-note').addEventListener(ev, updatePN);
+});
+
+// ---------- Pages (sidebar menu) ----------
+const firstLine = t => (t || '').trim().split('\n')[0];
+const PAGES = {
+  mr: {
+    kind: 'mr', el: $('#page-mr'), out: '#output', draft: { id: null, createdAt: null },
+    read: readState, apply: applyState, reset: resetForm, hasContent, summary: recordSummary
+  },
+  adr: {
+    kind: 'adr', el: $('#page-adr'), out: '#adrOutput', draft: { id: null, createdAt: null },
+    read: () => readSoap($('#page-adr')), hasContent: soapHasContent, update: updateADR,
+    apply: s => applySoap(PAGES.adr, s),
+    reset: () => applySoap(PAGES.adr, { fields: { adrDate: todayISO(), adrTypeAllergy: true } }),
+    summary: rec => {
+      const f = rec.state.fields || {};
+      return {
+        title: [f.adrDrug, f.adrReaction].map(firstLine).filter(Boolean).join(' → ') || 'ไม่ระบุยาที่สงสัย',
+        meta: f.adrTypeADR ? 'ADR' : 'Drug allergy',
+        detail: firstLine(f.adrS)
+      };
+    }
+  },
+  note: {
+    kind: 'note', el: $('#page-note'), out: '#pnOutput', draft: { id: null, createdAt: null },
+    read: () => readSoap($('#page-note')), hasContent: soapHasContent, update: updatePN,
+    apply: s => applySoap(PAGES.note, s),
+    reset: () => applySoap(PAGES.note, { fields: { pnDate: todayISO() } }),
+    summary: rec => {
+      const f = rec.state.fields || {};
+      return { title: firstLine(f.pnTopic) || "Pharmacist's note", meta: '', detail: firstLine(f.pnS) || firstLine(f.pnA) };
+    }
+  }
+};
+let page = PAGES.mr;
+
+function showPage(){
+  if (saveTimer) flushSave(); // finish saving the page being left
+  const id = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'mr';
+  page = PAGES[id];
+  Object.values(PAGES).forEach(p => { p.el.hidden = p !== page; });
+  $$('.sidebar a').forEach(a => a.classList.toggle('active', a.hash === '#' + id));
+}
+window.addEventListener('hashchange', showPage);
+
+// ---------- About (credit) ----------
+const aboutDialog = $('#pl-about');
+$('#pl-about-open').addEventListener('click', () => aboutDialog.showModal());
+aboutDialog.addEventListener('click', (e) => { if (e.target === aboutDialog) aboutDialog.close(); });
+
 // ---------- Init ----------
 resetForm();
+PAGES.adr.reset();
+PAGES.note.reset();
+showPage();
 </script>
 </body>
 </html>

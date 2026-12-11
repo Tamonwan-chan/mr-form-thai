@@ -1,10 +1,19 @@
-# Medication Reconciliation – Data Entry
+# Pharmacist's Note
 
-ฟอร์มกรอกข้อมูล Medication Reconciliation แล้วสรุปเป็นข้อความสำเร็จรูป สำหรับคัดลอกไปวางในเวชระเบียน (HosXP)
+ฟอร์มบันทึกของเภสัชกร แล้วสรุปเป็นข้อความสำเร็จรูป สำหรับคัดลอกไปวางในเวชระเบียน (HosXP) หรือพิมพ์ลงสติกเกอร์
 
 **เปิดใช้งาน:** https://tamonwan-chan.github.io/mr-form-thai/MR_form.html
 
-## วิธีใช้
+## เมนู
+| เมนู | ลิงก์ตรง | เนื้อหา |
+|---|---|---|
+| MR Service | `MR_form.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
+| ADR / แพ้ยา | `MR_form.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality WHO-UMC หรือ Naranjo, seriousness |
+| Pharmacist's note | `MR_form.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
+
+ทุกหน้ามี **คัดลอกข้อความ**, **พิมพ์สติกเกอร์**, บันทึกอัตโนมัติ และ **รายการที่บันทึก** (แยกรายการตามหน้า) ช่อง S/O/A/P ที่เว้นว่างจะไม่แสดงในข้อความ
+
+## วิธีใช้ MR Service
 1. กรอกวันที่บันทึก ประวัติแพ้ยา และแหล่งที่มาของยา
 2. เพิ่มรายการยา เลือกชื่อยาจากรายการหรือพิมพ์เอง
 3. พิมพ์วิธีใช้เป็นรหัสย่อ ระบบจะแปลงให้อัตโนมัติ (ดูตารางด้านล่าง)
@@ -32,3 +41,32 @@
 ## หมายเหตุ
 - ทำงานในเบราว์เซอร์ทั้งหมด ไม่มีการส่งข้อมูลผู้ป่วยออกไป รายการที่บันทึกเก็บใน IndexedDB ของเบราว์เซอร์บนเครื่องนั้นเท่านั้น (ไม่ข้ามเครื่องหรือข้ามเบราว์เซอร์ และหายถ้าล้างข้อมูลเว็บไซต์)
 - รายชื่อยาฝังอยู่ใน `MR_form.html` โดยมีต้นฉบับอยู่ใน `รายการยา.xlsx` หากแก้ไขไฟล์ Excel ต้องอัปเดตรายการใน HTML ด้วย
+
+## ลิขสิทธิ์และการอนุญาต (License)
+
+© 2569 (2026) ภญ.ธมลวรรณ จันทร์แก้ว สงวนลิขสิทธิ์
+พัฒนาโดย ภญ.ธมลวรรณ จันทร์แก้ว
+ติดต่อ: tamonwanchankaew@gmail.com
+กลุ่มงานเภสัชกรรม โรงพยาบาลสันกำแพง จังหวัดเชียงใหม่
+
+โปรแกรมนี้ไม่ใช่โอเพนซอร์ส การเห็นซอร์สโค้ดบน GitHub ไม่ถือเป็นการอนุญาตให้นำไปใช้
+หากต้องการใช้หรือดัดแปลง กรุณาขออนุญาตทางอีเมล tamonwanchankaew@gmail.com
+เงื่อนไขทั้งหมดอยู่ในไฟล์ [LICENSE](LICENSE)
+
+ผู้ที่ได้รับอนุญาตและนำไปใช้ นำเสนอ หรือพัฒนาต่อ ต้องระบุเครดิตว่า
+
+> พัฒนาต้นแบบโดย ภญ.ธมลวรรณ จันทร์แก้ว (Original prototype by Tamonwan Chankaew)
+
+ผลลัพธ์จากโปรแกรมต้องได้รับการตรวจสอบโดยผู้ประกอบวิชาชีพก่อนนำไปใช้กับผู้ป่วยทุกครั้ง
+
+---
+
+© 2026 Tamonwan Chankaew (ภญ.ธมลวรรณ จันทร์แก้ว). All rights reserved.
+Contact: tamonwanchankaew@gmail.com
+Pharmacy Department, Sankamphaeng Hospital, Chiang Mai, Thailand
+
+This is not open-source software. Being able to see the code on GitHub does not give
+permission to use it. To use or modify it, ask by email at tamonwanchankaew@gmail.com.
+Full terms are in [LICENSE](LICENSE). Anyone given permission must credit:
+"Original prototype by Tamonwan Chankaew (ภญ.ธมลวรรณ จันทร์แก้ว)".
+Results must be checked by a qualified professional before they are used for any patient.
