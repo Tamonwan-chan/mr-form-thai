@@ -2,14 +2,14 @@
 
 ฟอร์มบันทึกของเภสัชกร แล้วสรุปเป็นข้อความสำเร็จรูป สำหรับคัดลอกไปวางในเวชระเบียน (HosXP) หรือพิมพ์ลงสติกเกอร์
 
-**เปิดใช้งาน:** https://tamonwan-chan.github.io/mr-form-thai/MR_form.html
+**เปิดใช้งาน:** https://tamonwan-chan.github.io/pharmacist-note/pharmacist_note.html
 
 ## เมนู
 | เมนู | ลิงก์ตรง | เนื้อหา |
 |---|---|---|
-| MR Service | `MR_form.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
-| ADR / แพ้ยา | `MR_form.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo, seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
-| Pharmacist's note | `MR_form.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
+| MR Service | `pharmacist_note.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
+| ADR / แพ้ยา | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo, seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
+| Pharmacist's note | `pharmacist_note.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
 
 ทุกหน้ามี **คัดลอกข้อความ**, **พิมพ์สติกเกอร์**, บันทึกอัตโนมัติ และ **รายการที่บันทึก** (แยกรายการตามหน้า) ช่อง S/O/A/P ที่เว้นว่างจะไม่แสดงในข้อความ
 
@@ -40,7 +40,7 @@
 
 ## หมายเหตุ
 - ทำงานในเบราว์เซอร์ทั้งหมด ไม่มีการส่งข้อมูลผู้ป่วยออกไป รายการที่บันทึกเก็บใน IndexedDB ของเบราว์เซอร์บนเครื่องนั้นเท่านั้น (ไม่ข้ามเครื่องหรือข้ามเบราว์เซอร์ และหายถ้าล้างข้อมูลเว็บไซต์) รายการที่ไม่ได้แก้ไขเกิน 30 วันจะถูกลบอัตโนมัติ
-- รายชื่อยาฝังอยู่ใน `MR_form.html` โดยมีต้นฉบับอยู่ใน `รายการยา.xlsx` หากแก้ไขไฟล์ Excel ต้องอัปเดตรายการใน HTML ด้วย
+- รายชื่อยาฝังอยู่ใน `pharmacist_note.html` โดยมีต้นฉบับอยู่ใน `รายการยา.xlsx` หากแก้ไขไฟล์ Excel ต้องอัปเดตรายการใน HTML ด้วย
 
 ## ลิขสิทธิ์และการอนุญาต (License)
 
