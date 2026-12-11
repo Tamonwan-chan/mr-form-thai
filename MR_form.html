@@ -346,7 +346,7 @@
     <h2 class="section-title"><span class="step">4</span>หมายเหตุ (พิมพ์อิสระ)</h2>
     <div class="card">
       <div class="cell">
-        <textarea id="freeNote" placeholder="พิมพ์ข้อความเพิ่มเติม ข้อความนี้จะต่อท้ายในข้อความสำหรับคัดลอก"></textarea>
+        <textarea id="freeNote" placeholder="พิมพ์ข้อความเพิ่มเติม จะแสดงต่อจากประวัติแพ้ยา (1 บรรทัด = 1 หัวข้อ)"></textarea>
       </div>
     </div>
   </section>
@@ -633,7 +633,7 @@
   <div class="sheet-body">
     <input type="text" class="saved-search" id="savedSearch" placeholder="ค้นหาชื่อยา สถานที่ หรือข้อความ">
     <div class="card" id="savedList"></div>
-    <div class="group-footer">บันทึกไว้ในเบราว์เซอร์นี้บนเครื่องนี้เท่านั้น</div>
+    <div class="group-footer">บันทึกไว้ในเบราว์เซอร์นี้บนเครื่องนี้เท่านั้น รายการที่ไม่ได้แก้ไขเกิน 30 วันจะถูกลบอัตโนมัติ</div>
   </div>
 </dialog>
 
@@ -1090,8 +1090,11 @@ function generateNote(){
   const lines = [];
   lines.push(`Pharmacist's note: MR Service (${PHARMACIST_NAME}) ${noteDate}`);
 
+  // top-level statements are bulleted; numbered visit/med lists are not
+  const bullet = text => lines.push('- ' + text);
+
   if ($('#allergyNo').checked){
-    lines.push('ไม่มีประวัติแพ้ยา');
+    bullet('ไม่มีประวัติแพ้ยา');
   } else {
     const parts = $$('.allergy-row', allergyRows)
       .map(row => {
@@ -1100,8 +1103,13 @@ function generateNote(){
         return [drug, reaction].filter(Boolean).join(' ');
       })
       .filter(Boolean);
-    lines.push(parts.length ? `มีประวัติแพ้ ${parts.join(', ')}` : 'มีประวัติแพ้ยา');
+    bullet(parts.length ? `มีประวัติแพ้ ${parts.join(', ')}` : 'มีประวัติแพ้ยา');
   }
+
+  // free-text note: one bullet per line, right after the allergy line
+  $('#freeNote').value.split('\n')
+    .map(l => l.trim()).filter(Boolean)
+    .forEach(l => bullet(l.replace(/^-\s*/, '')));
 
   const joinParts = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -1136,15 +1144,18 @@ function generateNote(){
   const countText = v => `มีทั้งหมด ${v.meds.length} รายการ`;
   const pushMeds = (meds, indent) => meds.forEach((m, i) => lines.push(indent + medLine(m, i)));
   // numbered visit lines; prefix gives "1.1", "1.2" when nested under a numbered place
+  // blank line between numbered groups
   const pushVisits = (visits, indent, prefix) => visits.forEach((v, j) => {
+    if (j > 0) lines.push('');
     const num = prefix ? `${prefix}.${j+1}` : `${j+1}.`;
     lines.push(indent + joinParts(num, v.desc, countText(v)));
     pushMeds(v.meds, indent + '   ');
   });
 
   if ($('#multiSource').checked){
-    lines.push(`ผู้ป่วยรับยา ${sources.length} ที่`);
+    bullet(`ผู้ป่วยรับยา ${sources.length} ที่`);
     sources.forEach((s, i) => {
+      if (i > 0) lines.push('');
       if (s.visits.length === 1){
         const v = s.visits[0];
         lines.push(joinParts(`${i+1}.`, s.facility, v.desc, countText(v)));
@@ -1158,17 +1169,14 @@ function generateNote(){
     const s = sources[0];
     if (s.visits.length === 1){
       const v = s.visits[0];
-      lines.push(joinParts(`ผู้ป่วยรับยาที่${s.facility}`, v.desc));
-      lines.push(countText(v));
+      bullet(joinParts(`ผู้ป่วยรับยาที่${s.facility}`, v.desc));
+      bullet(countText(v));
       pushMeds(v.meds, '');
     } else {
-      lines.push(joinParts(`ผู้ป่วยรับยาที่${s.facility}`, `${s.visits.length} ครั้ง`));
+      bullet(joinParts(`ผู้ป่วยรับยาที่${s.facility}`, `${s.visits.length} ครั้ง`));
       pushVisits(s.visits, '', '');
     }
   }
-
-  const freeNote = $('#freeNote').value.trim();
-  if (freeNote) lines.push(freeNote);
 
   return lines.join('\n');
 }
@@ -1208,6 +1216,8 @@ $$('.copy-btn').forEach(btn => btn.addEventListener('click', async () => {
 const printArea = $('#printArea');
 const stickerTpl = $('#stickerTpl');
 
+const indentOf = s => s.match(/^ */)[0].length;
+
 // fills stickers line by line; a line that does not fit starts the next sticker
 function buildStickers(){
   const text = $(page.out).value;
@@ -1224,8 +1234,19 @@ function buildStickers(){
     div.textContent = line || ' ';
     body.appendChild(div);
     if (body.scrollHeight > body.clientHeight && body.children.length > 1){
+      div.remove();
+      // a less-indented line just before this one is its heading: move it along with it
+      const prev = body.lastElementChild;
+      const carry = (line.trim() && body.children.length > 1 && prev.textContent.trim()
+        && indentOf(prev.textContent) < indentOf(line)) ? prev : null;
+      if (carry) carry.remove();
+      // no blank separator left at the bottom of a sticker
+      const last = body.lastElementChild;
+      if (last && body.children.length > 1 && !last.textContent.trim()) last.remove();
       newSticker();
-      body.appendChild(div);
+      if (carry) body.appendChild(carry);
+      // a blank separator line is not carried over to the top of a new sticker
+      if (line.trim()) body.appendChild(div);
     }
   });
   const stickers = $$('.sticker', printArea);
@@ -1365,6 +1386,15 @@ const dbGet = id => dbRequest('readonly', s => s.get(id));
 const dbGetAll = () => dbRequest('readonly', s => s.getAll());
 const dbDelete = id => dbRequest('readwrite', s => s.delete(id));
 
+// records not edited for 30 days are deleted (checked on page load and when the list opens)
+const KEEP_DAYS = 30;
+async function purgeOldRecords(){
+  const cutoff = Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000;
+  const old = (await dbGetAll()).filter(r => r.updatedAt < cutoff && r.id !== draft.id);
+  for (const r of old) await dbDelete(r.id);
+  return old.length;
+}
+
 // ---------- Auto-save ----------
 // each page's draft = the record its form is writing to (id is null until first save)
 let saveTimer = null;
@@ -1447,6 +1477,7 @@ function recordSummary(rec){
 async function renderSaved(){
   let recs;
   try{
+    await purgeOldRecords();
     recs = await dbGetAll();
   }catch(err){
     console.error(err);
@@ -1700,6 +1731,7 @@ resetForm();
 PAGES.adr.reset();
 PAGES.note.reset();
 showPage();
+purgeOldRecords().catch(err => console.error(err));
 </script>
 </body>
 </html>
